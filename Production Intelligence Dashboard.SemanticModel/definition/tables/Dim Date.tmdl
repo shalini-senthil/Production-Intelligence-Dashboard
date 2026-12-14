@@ -1,0 +1,94 @@
+table 'Dim Date'
+	lineageTag: c44df65a-ffc7-42f2-a90a-8c4085aa7e9a
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Short Date
+		lineageTag: a1fd0695-9968-4691-8375-926024c0bea8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: 7550c0c1-5616-48a9-b2c7-afb7cf95a9a9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 32839c34-3a51-4e45-9792-24c38f08a1db
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: 77e652d1-0336-4340-97c1-64819d15f512
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year'
+		lineageTag: 0f5b87f6-a27e-464c-839a-e9bf70a44fe0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 41694666-b234-4734-82b3-5f4d364cd29a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: ab7f723b-b152-4be7-810c-d0f311f09b2f
+
+		level Date
+			lineageTag: d9f4298d-2421-4516-862e-97d567ad3a8a
+			column: Date
+
+		level Year
+			lineageTag: 9a159171-a206-4cff-a329-adc3e9b8130b
+			column: Year
+
+		level Month
+			lineageTag: a0c9da87-e9bd-4f48-a731-22a9c391dd00
+			column: Month
+
+		level Quarter
+			lineageTag: 47a3e14f-f7e4-4ca1-b879-7d614ead6288
+			column: Quarter
+
+	partition 'Dim Date' = calculated
+		mode: import
+		source = ```
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2023,01,01), DATE(2025, 12,31)),
+				    "Year", YEAR([Date]),
+				    "Month", FORMAT([Date], "MMM"),
+				    "Month Number", MONTH([Date]),
+				    "Month Year", FORMAT([Date], "MMM YYYY"), 
+				    "Quarter", "Q" & QUARTER([Date])
+				
+				    )
+				```
+
+	annotation PBI_Id = 9a37d4e7147441cd8b4e5e5eb8805d99
+

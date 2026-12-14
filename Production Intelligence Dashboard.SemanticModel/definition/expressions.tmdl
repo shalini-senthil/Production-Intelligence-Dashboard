@@ -1,0 +1,67 @@
+expression 'Raw Production' =
+		let
+		    Source = Excel.Workbook(File.Contents(SourceFolder & "UKCS_hydrocarbon_field_production_reports_PPRS_points_(WGS84).xlsx"), null, true),
+		    Table1_Table = Source{[Item="Table1",Kind="Table"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(Table1_Table,{{"OBJECTID", Int64.Type}, {"Field name", type text}, {"Field region", type text}, {"Onshore, offshore flag", type text}, {"Operator organisation group", type text}, {"Reporting unit name", type text}, {"Reporting unit type code", type text}, {"Reporting unit type description", type text}, {"Reporting period in yyyymm format", Int64.Type}, {"Reporting period year", Int64.Type}, {"Reporting period month", Int64.Type}, {"Reporting period month name", type text}, {"Reporting period date", type text}, {"Oil production - mass (tonnes)", type number}, {"Oil production - volume (m3)", type number}, {"Oil production - volume (mb/d)", type number}, {"Oil production - density (kg/m3)", type number}, {"Associated gas production - mass (tonnes)", type number}, {"Associated gas production - volume (ksm3)", type number}, {"Associated gas production - volume (mmscf/d)", type number}, {"Associated gas production - density (kg/sm3)", type number}, {"Dry gas production - mass (tonnes)", Int64.Type}, {"Dry gas production - volume (ksm3)", Int64.Type}, {"Dry gas production - volume (mmscf/d)", Int64.Type}, {"Dry gas production - density (kg/sm3)", Int64.Type}, {"Gas condensate - mass (tonnes)", Int64.Type}, {"Gas condensate - volume (m3)", Int64.Type}, {"Gas condensate - volume (mb/d)", Int64.Type}, {"Gas condensate - density (kg/m3)", Int64.Type}, {"Gas injected - cv (mj/sm3)", Int64.Type}, {"Gas injected - volume (ksm3)", Int64.Type}, {"Gas to pipeline - cv (mj/sm3)", type number}, {"Gas to pipeline - volume (ksm3)", Int64.Type}, {"Gas to pipeline - volume (mmscf/d)", type number}, {"Gas to pipeline - density (kg/sm3)", type number}, {"Gas flared - volume (ksm3)", type number}, {"Gas flared - density (kg/sm3)", type number}, {"Gas flared - non hydrocarbon (%)", type number}, {"Gas vented - volume (ksm3)", type number}, {"Gas vented - density (kg/sm3)", type number}, {"Gas vented - non hydrocarbon (%)", type number}, {"Injected water - volume (m3)", type number}, {"Injected water - volume (mb/d)", type number}, {"Produced water - volume (m3)", type number}, {"Produced water - volume (mb/d)", type number}, {"Reinjected produced water - volume (m3)", Int64.Type}, {"x", type number}, {"y", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: 421526bb-fd72-4491-adee-142b12650f60
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Field from Source Data' =
+		let
+		    Source = Csv.Document(File.Contents(SourceFolder & "UKCS_petroleum_production_data_by_field_(ED50)_4440849115503612577.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Use First Row as Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Change Type" = Table.TransformColumnTypes(#"Use First Row as Headers",{{"OBJECTID", Int64.Type}, {"Field name", type text}, {"Host facility", type text}, {"url", type text}, {"Field type", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Change Type",{"Field name", "Host facility", "Field type"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: c986c878-3684-488d-8400-96bffc0ab672
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Well from Source Data' =
+		let
+		    Source = Csv.Document(File.Contents(SourceFolder & "UKCS_petroleum_production_data_by_well_(ED50)_8972599516711285898.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Use First Row as Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Change Type" = Table.TransformColumnTypes(#"Use First Row as Headers",{{"OBJECTID", Int64.Type}, {"Well registration number", type text}, {"Field", type text}, {"Host facility", type text}, {"url", type text}, {"x", type number}, {"y", type number}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Change Type",{"OBJECTID", "Host facility", "url"}),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Columns", "Index", 1, 1, Int64.Type),
+		    #"Added Custom" = Table.AddColumn(#"Added Index", "Custom", each "WELL-" & Text.PadStart(Text.From([Index]),4,"0")),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Custom",{{"Custom", "Well ID"}}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"Well ID", "Well registration number", "Field", "x", "y", "Index"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"Index"})
+		in
+		    #"Removed Columns1"
+	lineageTag: 1198ed43-8a84-4a85-9885-db20aa5917ae
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Field Names from Fact Production' =
+		let
+		    Source = #"Raw Production",
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Field name"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+		in
+		    #"Removed Duplicates"
+	lineageTag: b0ba002d-2e13-4910-b1a4-319db318ede8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// Folder containing the original NSTA source files
+expression SourceFolder = "C:\Users\senth\Desktop\Power BI  Projects\Portfolio - Kominique\Production Intelligence Dashboard\raw_data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: af2f0867-8e89-4e83-9b7d-8c5ef4abe033
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

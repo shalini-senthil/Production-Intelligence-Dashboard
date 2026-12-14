@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Production Intelligence Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "55a92de1-c771-4662-ac71-4e282a3cb3d8"
+  }
+}

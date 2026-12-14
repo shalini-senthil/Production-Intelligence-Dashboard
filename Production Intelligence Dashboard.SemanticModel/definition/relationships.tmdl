@@ -1,0 +1,17 @@
+relationship AutoDetected_086e9db4-8a5e-468e-b1dd-00fe89bf417e
+	fromColumn: 'Fact Production'.'Field ID'
+	toColumn: 'Dim Field'.'Field ID'
+
+relationship AutoDetected_43fcf50b-b8c4-4574-9455-2f4bb10c8c0f
+	fromColumn: 'Fact Production'.'Product ID'
+	toColumn: 'Dim Product'.'Product ID'
+
+relationship fdd50d53-3a84-42be-935d-97fc6b5dec1b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Refresh Control'.'Refresh Timestamp'
+	toColumn: LocalDateTable_c9ce736e-f576-41ac-8115-0246f4edd698.Date
+
+relationship eee45575-5815-c4ce-ba76-c5064127ed17
+	fromColumn: 'Fact Production'.'Reporting period date'
+	toColumn: 'Dim Date'.Date
+

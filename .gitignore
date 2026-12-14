@@ -1,0 +1,20 @@
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/
+
+# Temporary Files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+#Original NSTA source files - keep local
+/raw_data/
+
+# Power BI backup files 
+*.pbix
+/archive/
+
+# Saved TMDL authoring scripts
+/Production Intelligence Dashboard.SemanticModel/TMDLScripts/

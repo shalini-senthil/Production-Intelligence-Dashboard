@@ -1,0 +1,107 @@
+table 'Dim Field'
+	lineageTag: abefd2ae-63fb-4157-8ddc-fc7b85009ee5
+
+	column 'Field ID'
+		dataType: string
+		lineageTag: fb5dfe47-b621-49e9-9473-9161cbaa5f4c
+		summarizeBy: none
+		sourceColumn: Field ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Field name'
+		dataType: string
+		lineageTag: ccbc1f26-be1f-4dad-96a9-cdaa3d5145c9
+		summarizeBy: none
+		sourceColumn: Field name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Field region'
+		dataType: string
+		lineageTag: a7ef3300-5018-401b-a018-117cefbff210
+		summarizeBy: none
+		sourceColumn: Field region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Onshore, offshore flag'
+		dataType: string
+		lineageTag: 9b05d6df-538a-4138-950d-7c3cea0a45cd
+		summarizeBy: none
+		sourceColumn: Onshore, offshore flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Operator organisation group'
+		dataType: string
+		lineageTag: 758b2bcc-ff6d-4091-8c62-3c8aa5ed8695
+		summarizeBy: none
+		sourceColumn: Operator organisation group
+
+		annotation SummarizationSetBy = Automatic
+
+	column x
+		dataType: double
+		lineageTag: 701d97d4-d277-4099-beb1-c6695887e1a0
+		summarizeBy: none
+		sourceColumn: x
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column y
+		dataType: double
+		lineageTag: 4ada4dd2-d174-49e4-935e-e8d0cd1f4a20
+		summarizeBy: none
+		sourceColumn: y
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Reporting unit name'
+		dataType: string
+		lineageTag: a7663ede-1fc2-4610-ba6d-f1b2031c32b6
+		summarizeBy: none
+		sourceColumn: Reporting unit name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reporting unit type code'
+		dataType: string
+		lineageTag: c8b7ffb2-c436-4c19-a1f7-1dcf1ed7475a
+		summarizeBy: none
+		sourceColumn: Reporting unit type code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reporting unit type description'
+		dataType: string
+		lineageTag: ab6b3973-4880-4e42-b81a-c6af7e859196
+		summarizeBy: none
+		sourceColumn: Reporting unit type description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Field' = m
+		mode: import
+		source =
+				let
+				    Source = #"Raw Production",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Field name", "Field region", "Onshore, offshore flag", "Operator organisation group", "Reporting unit name", "Reporting unit type code", "Reporting unit type description", "x", "y"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"Field name"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 1, 1, Int64.Type),
+				    #"Added Custom" = Table.AddColumn(#"Added Index", "Custom", each "FLD-" & Text.PadStart(Text.From([Index]),4,"0")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Index"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Custom", "Field name", "Field region", "Onshore, offshore flag", "Operator organisation group", "x", "y"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"Custom", "Field ID"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Field ID", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

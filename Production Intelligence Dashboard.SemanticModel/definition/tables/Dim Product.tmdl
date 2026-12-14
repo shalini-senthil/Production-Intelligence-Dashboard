@@ -1,0 +1,85 @@
+table 'Dim Product'
+	lineageTag: 862c17f9-4400-4dd5-b649-e9cee8877259
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 442a47a8-1768-43e4-89ec-1129b1c15805
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: d960b5cc-d90a-421c-be61-09d149d1eea5
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Subtype'
+		dataType: string
+		lineageTag: 0bbb2ecd-9dfb-4640-b1a6-8721b495b162
+		summarizeBy: none
+		sourceColumn: Product Subtype
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Measurement Type'
+		dataType: string
+		lineageTag: 9ed6d0b2-5838-41e0-a5a2-17266b34d9d5
+		summarizeBy: none
+		sourceColumn: Measurement Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Measurement Unit'
+		dataType: string
+		lineageTag: ca09660c-3ac8-487d-b614-2ba84aff7c29
+		summarizeBy: none
+		sourceColumn: Measurement Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Type'
+		dataType: string
+		lineageTag: eca813f1-246b-454d-a302-45ef11fbf1d3
+		summarizeBy: none
+		sourceColumn: Product Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Product' = m
+		mode: import
+		source =
+				let
+				    Source = #"Raw Production",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"OBJECTID", "Field name", "Field region", "Onshore, offshore flag", "Operator organisation group", "Reporting unit name", "Reporting unit type code", "Reporting unit type description", "Reporting period in yyyymm format", "Reporting period year", "Reporting period month", "Reporting period month name", "Reporting period date", "x", "y"}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Removed Columns", {}, "Attribute", "Value"),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Unpivoted Columns",{"Value"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns1"),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 1, 1, Int64.Type),
+				    #"Added Custom" = Table.AddColumn(#"Added Index", "Custom", each "PROD-" & Text.PadStart(Text.From([Index]),3,"0")),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom",{"Index"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns2",{"Custom", "Attribute"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"Custom", "Product ID"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Product ID", type text}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type",{{"Attribute", "Product Name"}}),
+				    #"Duplicated Column" = Table.DuplicateColumn(#"Renamed Columns1", "Product Name", "Product Name - Copy"),
+				    #"Inserted Text Between Delimiters" = Table.AddColumn(#"Duplicated Column", "Text Between Delimiters", each Text.BetweenDelimiters([#"Product Name - Copy"], "- ", "("), type text),
+				    #"Inserted Text Between Delimiters1" = Table.AddColumn(#"Inserted Text Between Delimiters", "Text Between Delimiters.1", each Text.BetweenDelimiters([#"Product Name - Copy"], "(", ")"), type text),
+				    #"Inserted Text Before Delimiter" = Table.AddColumn(#"Inserted Text Between Delimiters1", "Text Before Delimiter", each Text.BeforeDelimiter([#"Product Name - Copy"], "-"), type text),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Inserted Text Before Delimiter",{"Product Name - Copy"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns3",{{"Text Before Delimiter", "Product Subtype"}, {"Text Between Delimiters", "Measurement Type"}, {"Text Between Delimiters.1", "Measurement Unit"}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns2",{{"Product Subtype", Text.Trim, type text}}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Product Subtype", Text.Proper, type text}}),
+				    #"Added Custom1" = Table.AddColumn(#"Capitalized Each Word", "Product Type", each if[Product Subtype] = "Oil Production" then "Oil"
+				else if [Product Subtype] = "Associated Gas Production" or [Product Subtype] = "Dry Gas Production" then "Gas"
+				else if [Product Subtype] = "Produced Water" then "Water" else "Other")
+				in
+				    #"Added Custom1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,25 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Raw Production","Field from Source Data","Well from Source Data","Field Names from Fact Production","Dim Field","Dim Product","Fact Production","Refresh Control","SourceFolder"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table 'Dim Field'
+ref table 'Dim Product'
+ref table 'Fact Production'
+ref table 'Dim Date'
+ref table 'Refresh Control'
+ref table DateTableTemplate_260e6197-3d0e-469f-bbfa-f585c1d64815
+ref table LocalDateTable_c9ce736e-f576-41ac-8115-0246f4edd698
+
+ref cultureInfo en-GB
+

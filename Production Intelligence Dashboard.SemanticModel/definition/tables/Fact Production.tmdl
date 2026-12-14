@@ -1,0 +1,513 @@
+table 'Fact Production'
+	lineageTag: c6e1036d-99cb-4fe4-8563-bc940803112f
+
+	measure 'Oil - Total Production (m3)' =
+			
+			CALCULATE(
+			    SUM('Fact Production'[Product Value]),
+			    'Dim Product'[Product Type] = "Oil" && 'Dim Product'[Measurement Unit] = "m3"
+			)
+		lineageTag: 27bd00f1-00d3-40c4-93aa-41d6837718be
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gas - Total Production (ksm3)' =
+			CALCULATE(
+			    SUM('Fact Production'[Product Value]),
+			    'Dim Product'[Product Type] = "Gas" &&
+			    'Dim Product'[Measurement Unit] = "ksm3"
+			)
+		lineageTag: cd7c4998-68d7-4fae-9284-394d1b8f4320
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Water - Total Production (m3)' = ```
+			CALCULATE(
+			    SUM('Fact Production'[Product Value]),
+			    'Dim Product'[Product Type] = "Water" && 
+			    'Dim Product'[Measurement Unit] = "m3"
+			)
+			```
+		lineageTag: f0fc83ae-e7e3-4675-9d44-3eb27f5f0fb0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Previous Month Production' = ```
+			
+			CALCULATE(
+			    [Total Production by Product Type],
+			    DATEADD('Dim Date'[Date], -1, MONTH)
+			)
+			
+			```
+		formatString: 0.00
+		lineageTag: 3fff8470-7633-42ae-a4cd-fd04fd69e45a
+
+	measure 'Month on Month Change' =
+			
+			[Total Production by Product Type] -
+			[Previous Month Production]
+		formatString: 0.00
+		lineageTag: 190c8dd4-1dd5-42f6-b2bb-036a31155734
+
+	measure 'Month on Month Change %' =
+			
+			DIVIDE(
+			    [Total Production by Product Type] - [Previous Month Production],
+			    [Previous Month Production]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: dfb4a540-92bf-4f28-9da2-3fb1d19af061
+
+	measure 'Field Ranking Top' =
+			
+			RANKX(
+			    ALLSELECTED('Dim Field'[Field name]),
+			    [Total Production by Product Type],
+			    ,
+			    DESC,
+			    Dense
+			)
+		formatString: 0
+		lineageTag: 29734556-3acc-4f66-ae37-348a625d6a91
+
+	measure 'Previous Year Production' = ```
+			
+			CALCULATE(
+			    [Total Production by Product Type], 
+			    SAMEPERIODLASTYEAR('Dim Date'[Date])
+			)
+			```
+		lineageTag: 621bff7a-b7bf-46ee-99f4-067022157d74
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Production by Product Type' = ```
+			
+			SWITCH(
+			    SELECTEDVALUE('Dim Product'[Product Type],
+			    "Oil"
+			    ), 
+			    "Oil", [Oil - Total Production (m3)], 
+			    "Gas", [Gas - Total Production (ksm3)],
+			    "Water", [Water - Total Production (m3)],
+			    "Other", BLANK()
+			)
+			```
+		lineageTag: 27315ef9-29e5-40d4-9f04-8d0defbf668a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Title - Production Trend' = ```
+			
+			SELECTEDVALUE(
+			    'Dim Product'[Product Type], 
+			    "Oil") 
+			    & " Production Trend "
+			
+			```
+		lineageTag: c6297c45-d2c5-443c-9ce7-a453fcd187bc
+
+	measure 'Title - Top Production Fields' = ```
+			
+			"Top 10 " & 
+			SELECTEDVALUE('Dim Product'[Product Type], "Oil")
+			& " Producing Fields"
+			```
+		lineageTag: 6231479c-8fa2-42ba-9c2a-14b46afed811
+
+	measure 'Field Ranking Bottom' =
+			
+			VAR FieldsWithProduction =
+			    FILTER(
+			        ALLSELECTED('Dim Field'[Field name]),
+			        NOT ISBLANK([Total Production by Product Type])
+			            && [Total Production by Product Type] > 0
+			    )
+			RETURN
+			        RANKX(
+			            FieldsWithProduction,
+			            [Total Production by Product Type],
+			            ,
+			            ASC,
+			            SKIP
+			        )
+		formatString: 0
+		lineageTag: 2f7c9082-fbaf-4e98-b048-3b2cccef3927
+
+	measure 'Title - Low Production Fields' = ```
+			
+			" 10 Lowest " & 
+			SELECTEDVALUE('Dim Product'[Product Type], "Oil")
+			& " Producing Fields"
+			```
+		lineageTag: 8f9a531c-7624-4e40-9cd4-ffee81fb71c9
+
+	measure 'Title - Production by Product Type' = ```
+			
+			"Total " &
+			SELECTEDVALUE('Dim Product'[Product Type])
+			& 
+			" Production"
+			
+			```
+		lineageTag: 993b9154-f046-46c0-8c8a-98d1251c753f
+
+	measure 'Rolling Average - 3M Production' =
+			
+			AVERAGEX(
+			    DATESINPERIOD(
+			        'Dim Date'[Date],
+			        MAX('Dim Date'[Date]),
+			        -3,
+			        MONTH
+			    ),
+			    [Total Production by Product Type]
+			)
+		lineageTag: a86951cc-77a0-4d78-81f9-98c92af2ba3d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Production by Field %' = ```
+			
+			DIVIDE(
+			    [Total Production by Product Type],
+			    CALCULATE(
+			        [Total Production by Product Type],
+			        REMOVEFILTERS('Dim Field'[Field name])
+			    ) 
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fdc17c1a-0bac-44bd-8246-fc513eb70abf
+
+	measure 'Field Performance Status' =
+			
+			VAR CurrentProduction =
+			    [Total Production by Product Type]
+			VAR PreviousProduction =
+			    [Previous Year Production]
+			VAR YoY =
+			    [Year on Year Change %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(CurrentProduction) || CurrentProduction = 0,
+			            "No Production",
+			        (ISBLANK(PreviousProduction) || PreviousProduction = 0)
+			            && CurrentProduction > 0,
+			            "New Production",
+			        YoY < 0,
+			            "Declining",
+			        YoY > 0,
+			            "Growing",
+			        "Stable"
+			    )
+		lineageTag: 23db7c91-38cb-4c28-841e-66ddff647ec0
+
+	measure 'Production Volatility %' =
+			
+			VAR MonthlyProduction =
+			    ADDCOLUMNS(
+			        VALUES('Dim Date'[Month Year]),
+			        "@Production",
+			            CALCULATE(
+			                [Total Production by Product Type]
+			            )
+			    )
+			VAR AverageProduction =
+			    AVERAGEX(
+			        MonthlyProduction,
+			        [@Production]
+			    )
+			VAR StdDevProduction =
+			    STDEVX.P(
+			        MonthlyProduction,
+			        [@Production]
+			    )
+			RETURN
+			    IF(
+			        AverageProduction > 0,
+			        DIVIDE(
+			            StdDevProduction,
+			            AverageProduction
+			        ),
+			        BLANK()
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 310b59bb-6b88-4885-8485-468634a8742f
+
+	measure 'Total Production Data Rows' = COUNTROWS('Fact Production')
+		formatString: 0
+		lineageTag: b0ef5bd7-31dc-40ff-9193-615b55e634a7
+
+	measure 'Missing Production IDs' =
+			
+			COALESCE(
+			    CALCULATE(
+			        COUNTROWS('Fact Production'),
+			        ISBLANK('Fact Production'[Production ID])
+			    ),
+			    0
+			    )
+		formatString: 0
+		lineageTag: 5a99349a-800c-4da5-8066-6a554e9d8bff
+
+	measure 'Latest Reporting Date' = MAX('Fact Production'[Reporting period date])
+		formatString: Short Date
+		lineageTag: 584c6a43-f54c-4255-989b-a09019a49615
+
+	measure 'Missing Product IDs' =
+			
+			COALESCE(
+			    CALCULATE(
+			        COUNTROWS('Fact Production'),
+			        ISBLANK('Fact Production'[Product ID])
+			    ),
+			    0
+			    )
+		formatString: 0
+		lineageTag: 5ff95230-c22a-4950-8ae7-77b3826a8f84
+
+	measure 'Earliest Reporting Date' = MIN('Fact Production'[Reporting period date])
+		formatString: Short Date
+		lineageTag: 85b1bdb4-b7b7-407d-abde-aca9e4a485f8
+
+	measure 'Oil - KPI YoY %' = ```
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			
+			VAR CurrentYearProduction =
+			    CALCULATE(
+			        [Oil - Total Production (m3)],
+			        REMOVEFILTERS('Dim Date'),
+			        'Dim Date'[Year] = CurrentYear
+			    )
+			
+			VAR PreviousYearProduction = [Oil - Previous Year Production]
+			
+			RETURN
+			    DIVIDE(
+			        CurrentYearProduction - PreviousYearProduction,
+			        PreviousYearProduction
+			    )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a9c5e4bc-9d64-48b9-ba7b-eed00100021f
+
+	measure 'Gas - YoY%' = ```
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			VAR CurrentYearProduction = 
+			CALCULATE(
+			    [Gas - Total Production (ksm3)],
+			    REMOVEFILTERS('Dim Date'),
+			    'Dim Date'[Year] = CurrentYear
+			)
+			VAR PreviousYearProduction = 
+			CALCULATE(
+			    [Gas - Total Production (ksm3)],
+			    REMOVEFILTERS('Dim Date'),
+			    'Dim Date'[Year] = CurrentYear - 1
+			)
+			RETURN
+			DIVIDE(
+			    CurrentYearProduction - PreviousYearProduction,
+			    PreviousYearProduction
+			)
+			
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f7605132-2de9-4916-a330-64365a068fd8
+
+	measure 'Water - YoY%' = ```
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			VAR CurrentProduction = 
+			CALCULATE(
+			    [Water - Total Production (m3)],
+			    REMOVEFILTERS('Dim Date'),
+			    'Dim Date'[Year] = CurrentYear
+			)
+			VAR PreviousYearProduction = 
+			CALCULATE(
+			    [Water - Total Production (m3)],
+			    REMOVEFILTERS('Dim Date'),
+			    'Dim Date'[Year] = CurrentYear -1
+			)
+			RETURN
+			DIVIDE(
+			     CurrentProduction - PreviousYearProduction,
+			    PreviousYearProduction
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f6582431-bf69-493d-98bd-d36dfc025236
+
+	measure 'Oil - Previous Year Production' =
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			RETURN
+			    CALCULATE(
+			        [Oil - Total Production (m3)],
+			        REMOVEFILTERS('Dim Date'),
+			        'Dim Date'[Year] = CurrentYear - 1
+			    )
+		lineageTag: 13ab3ea7-9901-4305-8b1d-0d95604dfffc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gas - Previous Year Production' =
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			RETURN
+			    CALCULATE(
+			        [Gas - Total Production (ksm3)],
+			        REMOVEFILTERS('Dim Date'),
+			        'Dim Date'[Year] = CurrentYear - 1
+			    )
+		lineageTag: b4a5ae92-42b4-415b-967d-75c67f4fbaea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Water - Previous Year Production' =
+			
+			VAR CurrentYear = MAX('Dim Date'[Year])
+			RETURN
+			    CALCULATE(
+			        [Water - Total Production (m3)],
+			        REMOVEFILTERS('Dim Date'),
+			        'Dim Date'[Year] = CurrentYear - 1
+			    )
+		lineageTag: 93056caf-62ad-40f0-9017-43cbd3ffb961
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Year on Year change %' =
+			
+			VAR CurrentProduction = [Total Production by Product Type]
+			VAR PreviousProduction = [Previous Year Production]
+			RETURN
+			IF(
+			    CurrentProduction > 0
+			    && [Previous Year Production] > 0,
+			    DIVIDE(
+			        CurrentProduction - PreviousProduction,
+			        PreviousProduction
+			    ),
+			    BLANK()
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1207845c-1844-425d-bfea-b6086fe2e32c
+
+	measure 'Title - Production by Field' = ```
+			
+			"Total " 
+			& SELECTEDVALUE('Dim Product'[Product Type], "Oil")
+			&  " Production by " 
+			&  SELECTEDVALUE('Dim Field'[Field name], "Field")
+			```
+		lineageTag: 40162967-a6a9-4182-b08c-342147d130bd
+
+	measure 'Total Dim Product Rows' = COUNTROWS('Dim Product')
+		formatString: 0
+		lineageTag: be6b8f9d-4ee3-46d8-8a19-70f35320344d
+
+	measure 'Total Dim Field Rows' = COUNTROWS('Dim Field')
+		formatString: 0
+		lineageTag: 0728799a-19ef-42b0-a30f-a3e059d7d9a6
+
+	measure 'Missing Field IDs' =
+			
+			COALESCE(
+			    CALCULATE(
+			        COUNTROWS('Fact Production'),
+			        ISBLANK('Fact Production'[Field ID])
+			    ),
+			    0
+			    )
+		formatString: 0
+		lineageTag: 37589a0a-2507-4303-ba91-f27130cb9fd0
+
+	measure 'Title - Drillthrough Total Production' =
+			
+			SELECTEDVALUE('Dim Product'[Product Type],"Oil")
+			& " Production "
+		lineageTag: 75facc1b-09f7-4ec3-8fa5-8d70ff802726
+
+	column 'Production ID'
+		dataType: string
+		lineageTag: b257aa4d-0952-480e-a91d-fac90f1c1ce8
+		summarizeBy: none
+		sourceColumn: Production ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 6006d8b8-1a05-4213-8395-586b4102342f
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Field ID'
+		dataType: string
+		lineageTag: 8c21d6d6-d44d-442d-83e1-f1541a9b16b3
+		summarizeBy: none
+		sourceColumn: Field ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reporting period date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 25de75a2-4af4-478b-9306-9597621c1f62
+		summarizeBy: none
+		sourceColumn: Reporting period date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Product Value'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 760d5f41-61f8-44c7-83c4-10f0801b3a2c
+		summarizeBy: sum
+		sourceColumn: Product Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Fact Production' = m
+		mode: import
+		source =
+				let
+				    Source = #"Raw Production",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"OBJECTID", "Field region", "Onshore, offshore flag", "Operator organisation group", "Reporting unit name", "Reporting unit type code", "Reporting unit type description", "Reporting period in yyyymm format", "Reporting period year", "Reporting period month", "Reporting period month name", "x", "y"}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Removed Columns", {"Field name", "Reporting period date"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Product"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Reporting period date", type datetime}}, "en-US"),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Changed Type", {{"Reporting period date", type date}}, "en-US"),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type with Locale",{{"Value", "Product Value"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns1", {"Product"}, #"Dim Product", {"Product Name"}, "Dim Product", JoinKind.LeftOuter),
+				    #"Merged Queries1" = Table.NestedJoin(#"Merged Queries", {"Field name"}, #"Dim Field", {"Field name"}, "Dim Field", JoinKind.LeftOuter),
+				    #"Expanded Dim Product" = Table.ExpandTableColumn(#"Merged Queries1", "Dim Product", {"Product ID"}, {"Product ID"}),
+				    #"Expanded Dim Field" = Table.ExpandTableColumn(#"Expanded Dim Product", "Dim Field", {"Field ID"}, {"Field ID"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Expanded Dim Field",{"Field name", "Product"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Columns1", "Index", 1, 1, Int64.Type),
+				    #"Added Custom" = Table.AddColumn(#"Added Index", "Custom", each "PRDN-" & Text.PadStart(Text.From([Index]),7,"0")),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom",{"Index"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns2",{{"Custom", "Production ID"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns2",{{"Production ID", type text}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type1",{"Production ID", "Field ID", "Product ID", "Reporting period date", "Product Value"})
+				in
+				    #"Reordered Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

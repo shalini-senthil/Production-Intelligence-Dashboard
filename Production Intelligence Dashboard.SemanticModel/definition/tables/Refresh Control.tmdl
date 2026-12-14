@@ -1,0 +1,38 @@
+table 'Refresh Control'
+	lineageTag: 45811320-e882-4139-8de0-f2d985c39463
+
+	measure 'Last Refresh' =
+			
+			MAX('Refresh Control'[Refresh Timestamp])
+		formatString: General Date
+		lineageTag: e02314be-e3ab-4878-ae85-4fb07330f4ca
+
+	column 'Refresh Timestamp'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 03875f54-1bc6-448a-8f05-0b42ff6d6dc6
+		summarizeBy: none
+		sourceColumn: Refresh Timestamp
+
+		variation Variation
+			isDefault
+			relationship: fdd50d53-3a84-42be-935d-97fc6b5dec1b
+			defaultHierarchy: LocalDateTable_c9ce736e-f576-41ac-8115-0246f4edd698.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Refresh Control' = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Refresh Timestamp = datetime],
+				        {{DateTime.LocalNow()}}
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
