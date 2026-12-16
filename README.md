@@ -39,15 +39,15 @@ Supporting Table
 - Refresh Control
 
 ## Repository Structure 
-- Production Intelligence Dashboard.Report/ – Power BI report definition and visual configurations. 
-- Production Intelligence Dashboard.SemanticModel/ – Semantic model, tables, relationships and Power Query expressions.
-- Production Intelligence Dashboard.pbip – Power BI project file. 
-- Production Intelligence Dashboard.png – Report preview.
+- `Production Intelligence Dashboard.Report/` – Power BI report definition and visual configurations. 
+- `Production Intelligence Dashboard.SemanticModel/` – Semantic model, tables, relationships and Power Query expressions.
+- `Production Intelligence Dashboard.pbip` – Power BI project file. 
+- `Production Intelligence Dashboard.png` – Report preview.
 
 ## Setup and Refresh 
 - Download the required source datasets from the NSTA. 
 - Place the source files in a local folder. 
-- Open the Power BI project using the .pbip file. 
+- Open the Power BI project using the `.pbip `file. 
 - In Power BI Desktop, update the SourceFolder parameter to point to the folder containing the downloaded source files. 
 - Refresh the data. 
 Note: The original source files are excluded from this repository. Users must configure their own local source folder before refreshing the project.
